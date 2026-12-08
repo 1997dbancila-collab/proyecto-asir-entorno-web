@@ -1,0 +1,50 @@
+# Mismo entorno desplegado como stack en Docker Swarm (Docker1 manager, Docker2 worker).
+# Mejoras de seguridad respecto a la versión Compose:
+#   - la contraseña de MySQL va en un Docker secret, no en texto plano
+#   - red overlay propia (lmap_net) para los tres servicios
+#
+# Despliegue:
+#   echo "TU_CONTRASEÑA" | docker secret create mysql_root_password -
+#   docker stack deploy --prune --with-registry-auth --resolve-image=always --compose-file dha.yml my_lmap
+version: "3.8"
+services:
+  php:
+    image: php:apache
+    volumes:
+      - ./html:/var/www/html
+    ports:
+      - "80:80"
+    depends_on:
+      - db
+    restart: always
+    networks:
+      - lmap_net
+  db:
+    image: mysql:latest
+    environment:
+      # Nota: la imagen oficial de MySQL lee la ruta de un secret con MYSQL_ROOT_PASSWORD_FILE.
+      MYSQL_ROOT_PASSWORD: /run/secrets/mysql_root_password
+      MYSQL_DATABASE: lamp_db
+    volumes:
+      - ./mysql:/var/lib/mysql
+    restart: always
+    secrets:
+      - mysql_root_password
+    networks:
+      - lmap_net
+  phpmyadmin:
+    image: phpmyadmin
+    environment:
+      - PMA_ARBITRARY=1
+    ports:
+      - "8080:80"
+    restart: always
+    networks:
+      - lmap_net
+secrets:
+  mysql_root_password:
+    external: true
+networks:
+  lmap_net:
+    driver: overlay
+    attachable: true
