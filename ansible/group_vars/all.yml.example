@@ -1,0 +1,7 @@
+# En el proyecto este fichero era un Ansible Vault cifrado:
+#   ansible-vault create group_vars/all.yml
+# Aquí solo se muestran variables de ejemplo, nunca los valores reales.
+ansible_user: USUARIO_SSH
+ansible_password: CONTRASEÑA_SSH
+ansible_become_password: CONTRASEÑA_SUDO
+emailPass: CONTRASEÑA_DE_APLICACION_SMTP
