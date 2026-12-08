@@ -1,0 +1,25 @@
+- name: Connection
+  hosts: all
+  gather_facts: no
+
+  tasks:
+
+    - name: Check Connection
+      wait_for_connection:
+        timeout: 10
+      register: connection_result
+      ignore_errors: true
+
+    - name: Send email if there is no connection
+      community.general.mail:
+        host: smtp.gmail.com
+        port: 587
+        username: alertas@example.com
+        password: "{{ emailPass }}"
+        from: alertas@example.com
+        to: admin@example.com
+        subject: Connection-failed
+        body: "Alert!! the server {{ inventory_hostname }} is down."
+        secure: try
+      delegate_to: localhost
+      when: connection_result.failed

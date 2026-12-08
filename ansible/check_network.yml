@@ -1,0 +1,24 @@
+- name: Network
+  hosts: all
+  gather_facts: no
+
+  tasks:
+
+    - name: Check Network
+      ping:
+      register: ping_result
+      ignore_unreachable: true
+
+    - name: Send email if there is no connection
+      community.general.mail:
+        host: smtp.gmail.com
+        port: 587
+        username: alertas@example.com
+        password: "{{ emailPass }}"
+        from: alertas@example.com
+        to: admin@example.com
+        subject: Connection-Network-Failed
+        body: "Alert!! the server {{ inventory_hostname }} is not responding."
+        secure: try
+      delegate_to: localhost
+      when: ping_result.unreachable is defined
